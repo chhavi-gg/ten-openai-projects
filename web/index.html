@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz on anything</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 760px; padding: 48px 20px; background: #fff; color: #0d0d0d; font: 18px/1.5 Montserrat, system-ui, sans-serif; }
+  h1 { font-size: clamp(2rem, 7vw, 3.4rem); line-height: 1.1; letter-spacing: -.04em; font-weight: 400; margin: 0 0 28px; }
+  mark { background: #c8ff2e; padding: 0 .12em; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type=text] { flex: 1 1 260px; }
+  input[type=text], button { padding: 14px 16px; border: 2px solid; border-radius: 10px; background: #fff; font: inherit; color: inherit; }
+  button { background: #0d0d0d; border-color: #0d0d0d; color: #fff; font-weight: 700; cursor: pointer; }
+  button:disabled { background: #777; cursor: wait; }
+  fieldset { border: 2px solid; margin: 20px 0; padding: 20px; border-radius: 10px; }
+  legend { float: left; width: 100%; font-weight: 700; margin-bottom: 8px; padding: 0; }
+  label { clear: both; display: block; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+  label.right { background: #c8ff2e; color: #0d0d0d; }
+  label.wrong { text-decoration: line-through; opacity: .7; }
+  fieldset p { margin: 10px 0 0; }
+  #status { font-size: 1.3rem; }
+</style>
+<h1>A quiz on <mark>anything</mark></h1>
+<form id="ask" class="row"><input type="text" aria-label="Topic" value="The planets" minlength="2" maxlength="80" required><button>Make a quiz</button></form>
+<form id="quiz" hidden><div></div><button>Check my answers</button></form>
+<p id="status" role="status"></p>
+<script>
+  const $ = s => document.querySelector(s), status = $('#status');
+  let id;
+  // textContent, never innerHTML: the model's words must not run as code.
+  const add = (parent, kind, text) => { const e = parent.appendChild(document.createElement(kind)); if (text) e.append(text); return e; };
+  const post = (path, body) => fetch(path, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).catch(() => ({ error: "Can't reach the app. Is it still running?" }));
+  $('#ask').onsubmit = async event => {
+    event.preventDefault();
+    const button = $('#ask button');
+    button.disabled = true; $('#quiz').hidden = true; status.textContent = 'Writing your quiz…';
+    const made = await post('/quiz', { topic: $('#ask input').value });
+    button.disabled = false; status.textContent = made.error || '';
+    if (made.error) return;
+    id = made.id; $('#quiz div').replaceChildren(); $('#quiz button').hidden = false; $('#quiz').hidden = false;
+    made.questions.forEach((q, n) => {
+      const set = add($('#quiz div'), 'fieldset');
+      add(set, 'legend', q.question);
+      q.choices.forEach((choice, c) => {
+        const label = add(set, 'label'), pick = add(label, 'input');
+        Object.assign(pick, { type: 'radio', name: 'q' + n, value: c, required: true });
+        label.append(' ' + choice);
+      });
+    });
+  };
+  $('#quiz').onsubmit = async event => {
+    event.preventDefault();
+    const sets = [...document.querySelectorAll('fieldset')], picks = sets.map(s => +s.querySelector(':checked').value);
+    const marked = await post('/mark', { id, picks });
+    status.textContent = marked.error || `You got ${marked.score} of ${picks.length}`;
+    if (marked.error) return;
+    $('#quiz button').hidden = true;
+    sets.forEach((set, n) => {
+      const labels = set.querySelectorAll('label'), { right, why } = marked.answers[n];
+      if (picks[n] !== right) labels[picks[n]].className = 'wrong';
+      labels[right].className = 'right';
+      add(set, 'p', why);
+      set.disabled = true;
+    });
+  };
+</script>
+</html>
