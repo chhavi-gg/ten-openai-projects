@@ -4,6 +4,14 @@
 
 Ten small projects, from rewriting one message to a quiz on a web page. Each is one short Python file, and every one runs **without a key**, using example replies.
 
+| Before you start | |
+| --- | --- |
+| **Who it's for** | Beginners who want to build with AI this weekend, and are choosing OpenAI's model |
+| **Know first** | Simple Python, such as steps 1 to 4 of [Python for AI](https://github.com/chhavi-gg/python-for-ai-step-by-step) |
+| **Why it matters** | A model in a chat window helps one person. The same model inside your own small tool can help everyone you share it with |
+| **At the end** | Ten small tools, and the start of a portfolio |
+| **Time and cost** | 30 to 60 minutes each. Free with the example replies. Using the real model needs a key and may cost money |
+
 ## Start
 
 You need [Python](https://www.python.org/downloads/) 3.10 or newer.
@@ -138,6 +146,20 @@ Then open `http://localhost:8000`.
 
 - The code is tested against a stand-in for OpenAI, not with a paid key yet. If a step fails for you, please open an issue.
 - `gpt-6.2-sol` is the model. Set `OPENAI_MODEL` for another one.
+
+## Three ideas to try
+
+- **Easy:** Change project 1 to write in the tone you use at work.
+- **Medium:** Make project 2 sort reviews of a shop you know, and count what people complain about.
+- **Harder:** Turn project 10 into a quiz for one real class, and ask them what was unclear.
+
+## Where this is used at work
+
+Sorting reviews, describing photos and asking questions of a spreadsheet are common first AI tasks in support, marketing and operations teams.
+
+## Next step
+
+Build something that acts, not only answers: [Ten AI Agent Projects](https://github.com/chhavi-gg/ten-agent-projects). You don't need the Gemini and Claude sets too, because the ideas are the same. The whole route is in [the AI path](https://github.com/chhavi-gg/agentic-ai-learning-path).
 
 ## Check your changes
 
